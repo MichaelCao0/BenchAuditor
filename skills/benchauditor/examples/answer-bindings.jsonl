@@ -1,0 +1,6 @@
+{"task_id":"positional","submission":[["B","blue"],["A","red"],["A","red"]],"score":0,"passed":false}
+{"task_id":"paired","submission":[["B","blue"],["A","red"],["A","red"]],"score":1,"passed":true}
+{"task_id":"separate-columns","submission":[["A","red"],["A","blue"],["B","red"]],"score":1,"passed":true}
+{"task_id":"paired","submission":[["A","red"],["A","blue"],["B","red"]],"score":0,"passed":false}
+{"task_id":"unique-only","submission":[["A","red"],["B","blue"],["B","blue"]],"score":1,"passed":true}
+{"task_id":"paired","submission":[["A","red"],["B","blue"],["B","blue"]],"score":0,"passed":false}

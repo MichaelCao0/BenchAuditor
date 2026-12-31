@@ -967,6 +967,37 @@ class TestPublicExample(unittest.TestCase):
         answer = (demo / "traces/task-clean-sum/output.txt").read_text(encoding="utf-8")
         self.assertEqual(sum(map(int, nums)), int(answer))
 
+    def test_answer_binding_examples(self):
+        from collections import Counter
+
+        path = HERE.parent / "examples" / "answer-bindings.jsonl"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(scan_traces.scan_jsonl(path)["total_trials"], 6)
+        reference = [("A", "red"), ("A", "red"), ("B", "blue")]
+
+        def columns(pairs):
+            return [Counter(values) for values in zip(*pairs)]
+
+        checks = {
+            "positional": lambda pairs: pairs == reference,
+            "separate-columns": lambda pairs: columns(pairs) == columns(reference),
+            "unique-only": lambda pairs: set(pairs) == set(reference),
+        }
+        for index, (name, check) in enumerate(checks.items()):
+            with self.subTest(grader=name):
+                flawed, control = rows[2 * index:2 * index + 2]
+                self.assertEqual(flawed["task_id"], name)
+                self.assertEqual(control["task_id"], "paired")
+                self.assertEqual(flawed["submission"], control["submission"])
+                answer = [tuple(pair) for pair in control["submission"]]
+                # Sorting whole rows ignores order while retaining repeated occurrences.
+                expected = sorted(answer) == sorted(reference)
+                self.assertEqual(flawed["passed"], check(answer))
+                self.assertNotEqual(flawed["passed"], expected)
+                self.assertEqual(control["passed"], expected)
+                for row in (flawed, control):
+                    self.assertEqual(row["score"], int(row["passed"]))
+
     def test_release_metadata(self):
         root = HERE.parent
         skill = (root / "SKILL.md").read_text(encoding="utf-8")
