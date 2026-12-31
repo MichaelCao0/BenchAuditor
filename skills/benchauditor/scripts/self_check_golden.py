@@ -976,22 +976,27 @@ class TestPublicExample(unittest.TestCase):
         reference = [("A", "red"), ("A", "red"), ("B", "blue")]
 
         def columns(pairs):
-            return [Counter(values) for values in zip(*pairs)]
+            return [Counter(values) for values in zip(*pairs, strict=True)]
 
-        checks = {
-            "positional": lambda pairs: pairs == reference,
-            "separate-columns": lambda pairs: columns(pairs) == columns(reference),
-            "unique-only": lambda pairs: set(pairs) == set(reference),
-        }
-        for index, (name, check) in enumerate(checks.items()):
+        # Each pair changes only one property. Only reordering is permitted.
+        checks = [
+            ("positional", lambda pairs: pairs == reference, True),
+            ("separate-columns", lambda pairs: columns(pairs) == columns(reference), False),
+            ("unique-only", lambda pairs: set(pairs) == set(reference), False),
+        ]
+        self.assertEqual(len(rows), 2 * len(checks))
+        for index, (name, check, expected) in enumerate(checks):
             with self.subTest(grader=name):
                 flawed, control = rows[2 * index:2 * index + 2]
                 self.assertEqual(flawed["task_id"], name)
                 self.assertEqual(control["task_id"], "paired")
                 self.assertEqual(flawed["submission"], control["submission"])
+                self.assertEqual(len(control["submission"]), len(reference))
+                for pair in control["submission"]:
+                    self.assertIsInstance(pair, list)
+                    self.assertEqual(len(pair), 2)
                 answer = [tuple(pair) for pair in control["submission"]]
-                # Sorting whole rows ignores order while retaining repeated occurrences.
-                expected = sorted(answer) == sorted(reference)
+                self.assertEqual(sorted(answer) == sorted(reference), expected)
                 self.assertEqual(flawed["passed"], check(answer))
                 self.assertNotEqual(flawed["passed"], expected)
                 self.assertEqual(control["passed"], expected)
