@@ -946,6 +946,44 @@ class TestEvidenceAndCompletion(unittest.TestCase):
 
 
 class TestPublicExample(unittest.TestCase):
+    def test_audio_video_examples(self):
+        path = HERE.parent / "examples" / "audio-video.jsonl"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(scan_traces.scan_jsonl(path)["total_trials"], 6)
+        for row in rows:
+            self.assertEqual(row["passed"], row["submission"] == row["reference"])
+            self.assertEqual(row["score"], int(row["passed"]))
+
+        # The same two source clips must remain distinguishable in the control.
+        folded, stereo = rows[:2], rows[2:4]
+        for lost, kept in zip(folded, stereo):
+            self.assertEqual(lost["clip_id"], kept["clip_id"])
+            self.assertEqual(lost["source"], kept["source"])
+            left, right = kept["source"]
+            first = "left" if left.index(2) < right.index(2) else "right"
+            self.assertEqual(kept["reference"], first)
+            self.assertEqual(lost["reference"], first)
+            mono = [(l + r) / 2 for l, r in zip(left, right)]
+            self.assertEqual(lost["delivered"], [mono, mono])
+            self.assertEqual(kept["delivered"], kept["source"])
+        self.assertEqual(folded[0]["delivered"], folded[1]["delivered"])
+        self.assertEqual(folded[0]["submission"], folded[1]["submission"])
+        self.assertNotEqual(folded[0]["score"], folded[1]["score"])
+        self.assertNotEqual(stereo[0]["delivered"], stereo[1]["delivered"])
+        self.assertTrue(all(r["passed"] for r in stereo))
+
+        mixed, aligned = rows[4:]
+        for key in ("click_sample", "sample_rate_hz", "audio_start_ms", "flash_pts_ms", "submission"):
+            self.assertEqual(mixed[key], aligned[key])
+        local_ms = 1000 * aligned["click_sample"] / aligned["sample_rate_hz"]
+        delay = aligned["audio_start_ms"] + local_ms - aligned["flash_pts_ms"]
+        self.assertEqual(delay, 60)
+        self.assertEqual(mixed["reference"], local_ms - mixed["flash_pts_ms"])
+        self.assertEqual(aligned["submission"], delay)
+        self.assertEqual(aligned["reference"], delay)
+        self.assertFalse(mixed["passed"])
+        self.assertTrue(aligned["passed"])
+
     def test_currency_example(self):
         from decimal import Decimal
         demo = HERE.parent / "examples" / "mini-bench"

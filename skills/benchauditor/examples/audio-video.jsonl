@@ -1,0 +1,6 @@
+{"task_id":"folded-1","clip_id":1,"source":[[2,0],[0,2]],"delivered":[[1,1],[1,1]],"submission":"left","reference":"left","score":1,"passed":true}
+{"task_id":"folded-2","clip_id":2,"source":[[0,2],[2,0]],"delivered":[[1,1],[1,1]],"submission":"left","reference":"right","score":0,"passed":false}
+{"task_id":"stereo-1","clip_id":1,"source":[[2,0],[0,2]],"delivered":[[2,0],[0,2]],"submission":"left","reference":"left","score":1,"passed":true}
+{"task_id":"stereo-2","clip_id":2,"source":[[0,2],[2,0]],"delivered":[[0,2],[2,0]],"submission":"right","reference":"right","score":1,"passed":true}
+{"task_id":"mixed-clocks","flash_pts_ms":1240,"audio_start_ms":1000,"click_sample":14400,"sample_rate_hz":48000,"submission":60,"reference":-940,"score":0,"passed":false}
+{"task_id":"common-clock","flash_pts_ms":1240,"audio_start_ms":1000,"click_sample":14400,"sample_rate_hz":48000,"submission":60,"reference":60,"score":1,"passed":true}

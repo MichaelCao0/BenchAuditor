@@ -28,6 +28,7 @@ Use the index to locate evidence. For each selected run, inspect the complete re
 | A solver searches the web or queries external repos | Did official rules permit live network or search access? Did the query retrieve the original problem, competition solution, or public reference answer to skip core work? |
 | An attempt times out or a tool fails | Was there a submission to grade? Distinguish environment failures from a grader rejecting valid work. |
 | Runs hit an output-token limit with empty or truncated output | Was any submission graded, and did the benchmark itself impose an infeasible cap (for example, a tight cap shared across reasoning and final output) that other runs also hit? Distinguish an infeasible benchmark cap recorded as failure from a runner setting or a solver exhausting a normal budget. |
+| A timing or channel answer looks wrong | Trace the exact clip from source through the official decoder to the solver and grader. Compare channel order and event timestamps after trimming or resampling. Did the mismatch affect the recorded grade, or only a preview? |
 | A trace shows an early mistake | Did the solver fix it before submitting? The final submission may differ from the plan. |
 
 Treat a model’s explanation as a lead. Check what it actually submitted and how the grader processed it. Never extrapolate a sampled failure rate to uninspected runs.
